@@ -104,6 +104,29 @@ used once it would really have been confirmed.
 The result is clamped to 0–100 and comes with a list of reasons. The weights were
 calibrated on XAU/USD M15 backtests. Treat them as a starting point, not financial advice.
 
+## Paper-trading dashboard
+
+[`examples/paper_dashboard.py`](examples/paper_dashboard.py) is a compact web dashboard
+built with the standard-library HTTP server (no web framework or new dependency):
+
+```bash
+uv run python examples/paper_dashboard.py                       # built-in deterministic sample
+uv run python examples/paper_dashboard.py --csv XAUUSD_M15.csv  # your own time,open,high,low,close data
+uv run python examples/paper_dashboard.py --host 127.0.0.1 --port 9000
+```
+
+Open http://127.0.0.1:8765/ to see KPI cards, a zone table with confluence scores and
+reasons, and a cumulative-R sparkline. The page polls `/api/snapshot` every 10 seconds.
+`GET /api/health` returns `{"status": "ok", "mode": "synthetic"}` and
+`GET /api/snapshot` returns the cached snapshot (`Cache-Control: no-store`).
+
+**Everything is synthetic.** Analysis runs once at startup; higher-timeframe bias comes
+from resampling the input to 1h and calling `smc.ema_bias`. Each zone is turned into a
+hypothetical trade at `entry = zone.mid` with `risk = max(zone.height, 0.2 × ATR)`, a 1R
+stop and a 2R target; closes from two bars after the zone onward are scanned for the
+first stop or target hit. Unhit zones are reported as `NO HIT` and excluded from the R
+statistics. This is a simulation on past bars, not live trading or financial advice.
+
 ## Development
 
 ```bash
@@ -118,14 +141,17 @@ Releases are published to PyPI from CI via
 [trusted publishing](https://docs.pypi.org/trusted-publishers/) — no API token is
 stored in the repo.
 
-1. Bump `version` in `pyproject.toml` (or `uv version <x.y.z>`).
+1. Bump `version` in `pyproject.toml` (or `uv version <x.y.z>`). Two version strings exist:
+   `version` in `pyproject.toml` (what gets published) and `__version__` in
+   `src/smc_engine/__init__.py` (what `smc_engine.__version__` reports). Keep both in
+   sync manually; `tests/test_release_consistency.py` fails in CI if they drift.
 2. Commit, then tag and push:
    ```bash
    git tag "v$(uv version --short)"
    git push origin "v$(uv version --short)"
    ```
-3. `.github/workflows/release.yml` checks that the tag matches the version, runs
-   the tests, builds, and publishes.
+3. `.github/workflows/release.yml` checks that the tag matches the pyproject version,
+   runs the tests (including that consistency check), builds, and publishes.
 
 The `publish` job needs a one-time setup: on PyPI, add a trusted publisher for
 this repository pointing at the `release.yml` workflow and the `pypi`
