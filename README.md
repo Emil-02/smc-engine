@@ -112,6 +112,25 @@ uv run pytest
 uv run ruff check .
 ```
 
+## Releasing
+
+Releases are published to PyPI from CI via
+[trusted publishing](https://docs.pypi.org/trusted-publishers/) — no API token is
+stored in the repo.
+
+1. Bump `version` in `pyproject.toml` (or `uv version <x.y.z>`).
+2. Commit, then tag and push:
+   ```bash
+   git tag "v$(uv version --short)"
+   git push origin "v$(uv version --short)"
+   ```
+3. `.github/workflows/release.yml` checks that the tag matches the version, runs
+   the tests, builds, and publishes.
+
+The `publish` job needs a one-time setup: on PyPI, add a trusted publisher for
+this repository pointing at the `release.yml` workflow and the `pypi`
+environment. Until that exists the build job still produces `dist/` artifacts.
+
 ## License
 
 [MIT](LICENSE) © Emil Rahmat
