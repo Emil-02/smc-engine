@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Require Python 3.11 or newer. Python 3.10 reached end of life in October 2026, and the
+  patched Pillow 13 used by the optional matplotlib plot needs 3.11.
+
 ## 0.1.0
 
 First release, extracted from a private XAU/USD signal system. Detection output is

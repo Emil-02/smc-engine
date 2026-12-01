@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Emil Rahmat" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["numpy>=1.24", "pandas>=2.0"]
 keywords = ["smart-money-concepts", "smc", "ict", "order-block", "fair-value-gap", "trading", "technical-analysis"]
 classifiers = [
@@ -39,11 +39,12 @@ packages = ["src/smc_engine"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
-ignore = ["E741"]
+# UP042: StrEnum would change str() of the public enums.
+ignore = ["E741", "UP042"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
